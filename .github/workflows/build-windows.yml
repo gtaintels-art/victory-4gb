@@ -1,0 +1,38 @@
+
+name: Build VIctory 4GB for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout 4GB branch
+        uses: actions/checkout@v4
+        with:
+          ref: coolfox-4gb
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build diagnostic launcher
+        run: cargo build --profile diag -p victory --features diagnostics
+
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path "target/diag/victory.exe")) {
+            throw "victory.exe was not generated"
+          }
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIctory-4GB-Windows
+          path: target/diag/victory.exe
+          retention-days: 7
