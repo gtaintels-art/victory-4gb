@@ -1,5 +1,5 @@
 
-name: Build VIctory 4GB for Windows
+name: Build VIctory 4GB Release
 
 on:
   workflow_dispatch:
@@ -12,27 +12,28 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout 4GB branch
+      - name: Download coolfox-4gb source
         uses: actions/checkout@v4
         with:
+          repository: Dathinel/victory-4gb
           ref: coolfox-4gb
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build diagnostic launcher
-        run: cargo build --profile diag -p victory --features diagnostics
+      - name: Build optimized Release executable
+        run: cargo build --release -p victory
 
       - name: Verify executable
         shell: pwsh
         run: |
-          if (!(Test-Path "target/diag/victory.exe")) {
-            throw "victory.exe was not generated"
+          if (!(Test-Path "target/release/victory.exe")) {
+            throw "victory.exe not found"
           }
 
-      - name: Upload Windows executable
+      - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: VIctory-4GB-Windows
-          path: target/diag/victory.exe
+          name: VIctory-4GB-Release
+          path: target/release/victory.exe
           retention-days: 7
